@@ -1,0 +1,41 @@
+name: ci
+
+# Runs on ANY push (and manual dispatch). Several jobs/steps with sleeps so the
+# homelab-display live Actions view shows the per-step progress advancing.
+on:
+  push:
+  workflow_dispatch: {}
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install deps
+        run: echo "installing…" && sleep 5
+      - name: Compile
+        run: echo "compiling…" && sleep 8
+      - name: Unit tests
+        run: echo "testing…" && sleep 5
+
+  package:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Build image
+        run: echo "packaging…" && sleep 6
+      - name: Push image
+        run: echo "uploading…" && sleep 4
+
+  deploy:
+    needs: package
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy
+        run: echo "deploying…" && sleep 6
+      - name: Smoke test
+        run: echo "healthy ✅"
